@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="hero-shell">
+    <section class="hero-card">
+        <div class="badge">Assignment-Ready Flask Project</div>
+        <h1>Smart task planning with live updates, rich analytics, and a more playful visual language.</h1>
+        <p>
+            Manage tasks with a PostgreSQL-powered Flask backend, REST APIs, Pandas and NumPy analytics,
+            and WebSocket notifications wrapped in a colorful, responsive interface.
+        </p>
+        <div class="hero-actions">
+            <a class="button primary" href="{{ url_for('auth.register') }}">Create Account</a>
+            <a class="button ghost" href="{{ url_for('auth.login') }}">Login</a>
+        </div>
+        <div class="feature-ribbon">
+            <span>REST APIs</span>
+            <span>PostgreSQL</span>
+            <span>Pandas + NumPy</span>
+            <span>WebSockets</span>
+        </div>
+    </section>
+</main>
+{% endblock %}

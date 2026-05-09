@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="auth-shell">
+    <section class="auth-card">
+        <div class="badge">Get Started</div>
+        <h1>Create your task studio</h1>
+        <form method="POST" class="auth-form">
+            <label>Username</label>
+            <input type="text" name="username" required placeholder="Choose a username">
+            <label>Email</label>
+            <input type="email" name="email" required placeholder="you@example.com">
+            <label>Password</label>
+            <input type="password" name="password" required placeholder="Create a password">
+            <button class="button primary" type="submit">Register</button>
+        </form>
+        <p class="auth-link">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+    </section>
+</main>
+{% endblock %}

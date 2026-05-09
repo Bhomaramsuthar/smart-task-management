@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="dashboard-shell" data-dashboard="true">
+    <aside class="dashboard-sidebar">
+        <div class="brand-block">
+            <div class="brand-mark">ST</div>
+            <div>
+                <p class="eyebrow">Smart Task Studio</p>
+                <h2>{{ user.username }}</h2>
+            </div>
+        </div>
+        <div class="insight-card">
+            <p class="eyebrow">Progress Orbit</p>
+            <div class="progress-ring" style="--progress: {{ analytics.completion_percentage }};">
+                <span id="completion-percentage">{{ analytics.completion_percentage }}%</span>
+            </div>
+            <p class="subtle">Keep the momentum going with live task sync.</p>
+        </div>
+        <div class="notify-card" id="notification-box">
+            <strong>Realtime</strong>
+            <p>Waiting for updates...</p>
+        </div>
+        <a class="button ghost full" href="{{ url_for('auth.logout') }}">Logout</a>
+    </aside>
+
+    <section class="dashboard-main">
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">Daily Control Center</p>
+                <h1>Design your day with clarity and color</h1>
+            </div>
+            <div class="summary-grid">
+                <article class="summary-card warm">
+                    <span>Total Tasks</span>
+                    <strong id="total-tasks">{{ analytics.total_tasks }}</strong>
+                </article>
+                <article class="summary-card mint">
+                    <span>Completed</span>
+                    <strong id="completed-tasks">{{ analytics.completed_tasks }}</strong>
+                </article>
+                <article class="summary-card sky">
+                    <span>Pending</span>
+                    <strong id="pending-tasks">{{ analytics.pending_tasks }}</strong>
+                </article>
+            </div>
+        </header>
+
+        <section class="composer-card">
+            <div>
+                <p class="eyebrow">Create Task</p>
+                <h2>Add a fresh mission</h2>
+            </div>
+            <form id="task-form" class="task-form">
+                <input type="hidden" id="task-id">
+                <input type="text" id="title" placeholder="Task title" required>
+                <textarea id="description" placeholder="Describe the task" required></textarea>
+                <div class="form-row">
+                    <select id="priority">
+                        <option value="Low">Low Priority</option>
+                        <option value="Medium" selected>Medium Priority</option>
+                        <option value="High">High Priority</option>
+                    </select>
+                    <select id="status">
+                        <option value="Pending" selected>Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button class="button primary" type="submit" id="submit-button">Save Task</button>
+                    <button class="button ghost" type="button" id="reset-button">Reset</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="task-board-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Task Board</p>
+                    <h2>Your active canvas</h2>
+                </div>
+            </div>
+            <div class="task-grid" id="task-grid">
+                {% for task in tasks %}
+                    <article class="task-card priority-{{ task.priority|lower }}" data-id="{{ task.id }}">
+                        <div class="task-topline">
+                            <span class="pill">{{ task.priority }}</span>
+                            <span class="pill alt">{{ task.status }}</span>
+                        </div>
+                        <h3>{{ task.title }}</h3>
+                        <p>{{ task.description }}</p>
+                        <footer>
+                            <small>{{ task.created_date.strftime("%d %b %Y %H:%M") }}</small>
+                            <div class="task-actions">
+                                <button type="button" onclick="editTaskById({{ task.id }})">Edit</button>
+                                <button type="button" class="danger" onclick="deleteTask({{ task.id }})">Delete</button>
+                            </div>
+                        </footer>
+                    </article>
+                {% else %}
+                    <div class="empty-state" id="empty-state">
+                        <h3>No tasks yet</h3>
+                        <p>Create your first colorful milestone and it will appear here instantly.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </section>
+</main>
+{% endblock %}
