@@ -44,66 +44,93 @@
                 </article>
             </div>
         </header>
-
-        <section class="composer-card">
-            <div>
-                <p class="eyebrow">Create Task</p>
-                <h2>Add a fresh mission</h2>
-            </div>
-            <form id="task-form" class="task-form">
-                <input type="hidden" id="task-id">
-                <input type="text" id="title" placeholder="Task title" required>
-                <textarea id="description" placeholder="Describe the task" required></textarea>
-                <div class="form-row">
-                    <select id="priority">
-                        <option value="Low">Low Priority</option>
-                        <option value="Medium" selected>Medium Priority</option>
-                        <option value="High">High Priority</option>
-                    </select>
-                    <select id="status">
-                        <option value="Pending" selected>Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-                </div>
-                <div class="form-actions">
-                    <button class="button primary" type="submit" id="submit-button">Save Task</button>
-                    <button class="button ghost" type="button" id="reset-button">Reset</button>
-                </div>
-            </form>
-        </section>
-
-        <section class="task-board-section">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Task Board</p>
-                    <h2>Your active canvas</h2>
-                </div>
-            </div>
-            <div class="task-grid" id="task-grid">
-                {% for task in tasks %}
-                    <article class="task-card priority-{{ task.priority|lower }}" data-id="{{ task.id }}">
-                        <div class="task-topline">
-                            <span class="pill">{{ task.priority }}</span>
-                            <span class="pill alt">{{ task.status }}</span>
-                        </div>
-                        <h3>{{ task.title }}</h3>
-                        <p>{{ task.description }}</p>
-                        <footer>
-                            <small>{{ task.created_date.strftime("%d %b %Y %H:%M") }}</small>
-                            <div class="task-actions">
-                                <button type="button" onclick="editTaskById({{ task.id }})">Edit</button>
-                                <button type="button" class="danger" onclick="deleteTask({{ task.id }})">Delete</button>
-                            </div>
-                        </footer>
-                    </article>
-                {% else %}
-                    <div class="empty-state" id="empty-state">
-                        <h3>No tasks yet</h3>
-                        <p>Create your first colorful milestone and it will appear here instantly.</p>
+        <section class="workspace-layout">
+            <section class="task-board-section">
+                <div class="section-heading board-heading">
+                    <div>
+                        <p class="eyebrow">Task Board</p>
+                        <h2>Your active canvas</h2>
                     </div>
-                {% endfor %}
-            </div>
+                    <button class="button primary plus-button" type="button" id="open-composer-button" aria-controls="composer-card" aria-expanded="false">
+                        <span>+</span> New Task
+                    </button>
+                </div>
+                <div class="task-grid" id="task-grid">
+                    {% for task in tasks %}
+                        <article class="task-card priority-{{ task.priority|lower }}" data-id="{{ task.id }}" style="--stack-index: {{ loop.index0 }};">
+                            <button class="task-vision" type="button" data-action="toggle" data-task-id="{{ task.id }}" aria-expanded="false">
+                                <div class="task-vision-copy">
+                                    <div class="task-topline">
+                                        <span class="pill">{{ task.priority }}</span>
+                                        <span class="pill alt">{{ task.status }}</span>
+                                    </div>
+                                    <h3>{{ task.title }}</h3>
+                                </div>
+                                <span class="task-chevron" aria-hidden="true">+</span>
+                            </button>
+                            <div class="task-detail">
+                                <p>{{ task.description }}</p>
+                                <footer>
+                                    <small>{{ task.created_date.strftime("%d %b %Y %H:%M") }}</small>
+                                    <div class="task-actions">
+                                        <button type="button" data-action="edit" data-task-id="{{ task.id }}">Edit</button>
+                                        <button type="button" class="danger" data-action="delete" data-task-id="{{ task.id }}">Delete</button>
+                                    </div>
+                                </footer>
+                            </div>
+                        </article>
+                    {% else %}
+                        <div class="empty-state" id="empty-state">
+                            <h3>No tasks yet</h3>
+                            <p>Create your first colorful milestone and it will appear here instantly.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <div class="composer-overlay" id="composer-overlay"></div>
+            <section class="composer-card composer-drawer" id="composer-card">
+                <div class="composer-heading">
+                    <div>
+                        <p class="eyebrow" id="composer-mode-label">Create Task</p>
+                        <h2 id="composer-title">Add a fresh mission</h2>
+                    </div>
+                    <button class="composer-close" type="button" id="close-composer-button" aria-label="Close new task panel">Close</button>
+                </div>
+                <form id="task-form" class="task-form">
+                    <input type="hidden" id="task-id">
+                    <input type="hidden" id="priority" value="Medium">
+                    <input type="hidden" id="status" value="Pending">
+                    <input type="text" id="title" placeholder="Task title" required>
+                    <textarea id="description" placeholder="Describe the task" required></textarea>
+                    <div class="shifter-group">
+                        <div class="shifter-label-row">
+                            <label for="priority">Priority</label>
+                            <span>Swipe the rail</span>
+                        </div>
+                        <div class="option-scroller" data-shifter="priority">
+                            <button type="button" class="shift-chip" data-value="Low">Low</button>
+                            <button type="button" class="shift-chip active" data-value="Medium">Medium</button>
+                            <button type="button" class="shift-chip" data-value="High">High</button>
+                        </div>
+                    </div>
+                    <div class="shifter-group">
+                        <div class="shifter-label-row">
+                            <label for="status">Status</label>
+                            <span>Tap to shift state</span>
+                        </div>
+                        <div class="option-scroller" data-shifter="status">
+                            <button type="button" class="shift-chip active" data-value="Pending">Pending</button>
+                            <button type="button" class="shift-chip" data-value="In Progress">In Progress</button>
+                            <button type="button" class="shift-chip" data-value="Completed">Completed</button>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button class="button primary" type="submit" id="submit-button">Save Task</button>
+                        <button class="button ghost" type="button" id="reset-button">Reset</button>
+                    </div>
+                </form>
+            </section>
         </section>
     </section>
 </main>
